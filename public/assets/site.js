@@ -42,6 +42,24 @@ if (kind && program) {
     });
 }
 
+const reservation = document.querySelector('#reserve');
+if (reservation) {
+    reservation.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const details = new FormData(reservation);
+        const lines = ['Hello Playpals, I’d like to request a class slot.', ''];
+        for (const [field, value] of details) {
+            if (value.trim()) lines.push(field + ': ' + value.trim());
+        }
+        const subject = encodeURIComponent('Playpals reservation request');
+        const body = encodeURIComponent(lines.join('\r\n'));
+        const status = document.querySelector('#reservation-status');
+        status.textContent = 'Send the draft from your email app to finish. If it doesn’t open, use the hub’s Facebook or phone links.';
+        status.hidden = false;
+        window.location.href = reservation.action + '?subject=' + subject + '&body=' + body;
+    });
+}
+
 const lightbox = document.querySelector('.lightbox');
 if (typeof lightbox.showModal === 'function') {
     const photo = lightbox.querySelector('img');

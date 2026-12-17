@@ -4,7 +4,9 @@ A responsive website for the play-based learning hub in La Torre, Talavera, Nuev
 
 ## GitHub Pages
 
-The [public site](https://webdeveloperjek.github.io/playpalstalaveralearnhub/) uses the generated `index.html` at the root of `main` and directs enquiries and reservation requests to Facebook or the hub’s phone number. After editing the PHP template, regenerate and commit `index.html` with `php -r "ob_start(); require 'public/index.php'; file_put_contents('index.html', ob_get_clean());"`.
+The [public site](https://webdeveloperjek.github.io/playpalstalaveralearnhub/) uses the generated `index.html` at the root of `main`. Its reservation form opens a prefilled draft in the visitor’s email app, where the visitor sends it to the hub. General enquiries can go through Facebook or the hub’s phone number.
+
+After editing the PHP template, regenerate and commit `index.html` with `php -r "ob_start(); require 'public/index.php'; file_put_contents('index.html', ob_get_clean());"`.
 
 ## Run locally
 

@@ -31,7 +31,7 @@
                 <p class="hero-description">A joyful first learning space for toddlers and preschoolers. Come play, make friends and grow with us at Playpals Talavera.</p>
                 <div class="actions">
                     <a class="button primary" href="#programs">Explore programs <span aria-hidden="true">→</span></a>
-                    <a class="button outline" href="#enquire" data-kind="reservation">Request a slot</a>
+                    <a class="button outline" href="#reserve" data-kind="reservation">Request a slot</a>
                 </div>
             </div>
             <div class="hero-visual">
@@ -101,7 +101,7 @@
     </section>
     <section class="section wrap offers" id="offers" aria-labelledby="offers-title">
         <div class="offer-banner">
-            <div><p class="eyebrow">Offers &amp; enrollment</p><h2 id="offers-title">Make room for a new adventure.</h2><p>Ask about upcoming classes, available schedules and current enrollment offers.</p><a class="button dark" href="#enquire" data-kind="reservation">Request a slot <span aria-hidden="true">→</span></a></div>
+            <div><p class="eyebrow">Offers &amp; enrollment</p><h2 id="offers-title">Make room for a new adventure.</h2><p>Ask about upcoming classes, available schedules and current enrollment offers.</p><a class="button dark" href="#reserve" data-kind="reservation">Request a slot <span aria-hidden="true">→</span></a></div>
             <div class="offer-art" aria-hidden="true"><span>✦</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 10h18m-12 5 2 2 4-4"/></svg><span>✦</span></div>
         </div>
     </section>
@@ -114,14 +114,19 @@
                     <div class="visit-links"><a href="https://maps.app.goo.gl/C2c638EFMtYZgMuX7">Get directions ↗</a><a href="https://www.facebook.com/playtalaveralearnhub/">Facebook ↗</a></div>
                 </div>
             </div>
-                        <div class="enquiry-form">
-                <h3>Enquiries and reservations</h3>
-                <p>Message Playpals on Facebook or call the hub to ask about classes, schedules and available slots.</p>
-                <div class="visit-links">
-                    <a class="button primary" href="https://www.facebook.com/playtalaveralearnhub/">Open Facebook <span aria-hidden="true">↗</span></a>
-                    <a class="button outline" href="tel:+639462634108">Call the hub</a>
-                </div>
-            </div>
+                        <form class="enquiry-form" id="reserve" tabindex="-1" aria-labelledby="reservation-title" aria-describedby="reservation-note" action="mailto:jericyambot134@gmail.com" method="post" enctype="text/plain">
+                <h3 id="reservation-title">Request a slot</h3>
+                <label>Parent or guardian name <input name="Parent or guardian" autocomplete="name" maxlength="120" required></label>
+                <label>Program
+                    <select name="Program" required>
+                        <option value="">Choose a program</option>
+                        <option>Parent–Infant</option><option>Toddler Pals</option><option>Pre-Kindy Pals</option><option>Kinder Champ</option><option>1-on-1 Tutorials</option>                    </select>
+                </label>
+                <label><span>Preferred day or time <span class="optional">(optional)</span></span><input name="Preferred schedule" maxlength="120"></label>
+                <p class="form-note" id="reservation-note">This opens a draft in your email app. Send the draft to request a slot. Playpals will reply to confirm availability.</p>
+                <button class="button primary" type="submit">Open email draft <span aria-hidden="true">↗</span></button>
+                <p class="form-note" id="reservation-status" role="status" hidden></p>
+            </form>
                     </div>
     </section>
 </main>

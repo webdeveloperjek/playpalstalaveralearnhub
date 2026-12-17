@@ -3,7 +3,8 @@ require dirname(__DIR__) . '/app.php';
 
 $pages = PHP_SAPI === 'cli';
 $assets = $pages ? 'public/assets/' : 'assets/';
-$reservationLink = $pages ? '#enquire' : '?type=reservation#enquire';
+$reservationLink = $pages ? '#reserve' : '?type=reservation#enquire';
+$reservationEmail = 'jericyambot134@gmail.com';
 $requestMethod = $pages ? 'GET' : $_SERVER['REQUEST_METHOD'];
 if (!$pages) {
     header('Cache-Control: no-store');
@@ -218,14 +219,20 @@ function icon($name)
                 </div>
             </div>
             <?php if ($pages): ?>
-            <div class="enquiry-form">
-                <h3>Enquiries and reservations</h3>
-                <p>Message Playpals on Facebook or call the hub to ask about classes, schedules and available slots.</p>
-                <div class="visit-links">
-                    <a class="button primary" href="<?= escape($facebook) ?>">Open Facebook <span aria-hidden="true">↗</span></a>
-                    <a class="button outline" href="tel:+639462634108">Call the hub</a>
-                </div>
-            </div>
+            <form class="enquiry-form" id="reserve" tabindex="-1" aria-labelledby="reservation-title" aria-describedby="reservation-note" action="mailto:<?= escape($reservationEmail) ?>" method="post" enctype="text/plain">
+                <h3 id="reservation-title">Request a slot</h3>
+                <label>Parent or guardian name <input name="Parent or guardian" autocomplete="name" maxlength="120" required></label>
+                <label>Program
+                    <select name="Program" required>
+                        <option value="">Choose a program</option>
+                        <?php foreach ($programOptions as $option): ?><option><?= escape($option) ?></option><?php endforeach; ?>
+                    </select>
+                </label>
+                <label><span>Preferred day or time <span class="optional">(optional)</span></span><input name="Preferred schedule" maxlength="120"></label>
+                <p class="form-note" id="reservation-note">This opens a draft in your email app. Send the draft to request a slot. Playpals will reply to confirm availability.</p>
+                <button class="button primary" type="submit">Open email draft <span aria-hidden="true">↗</span></button>
+                <p class="form-note" id="reservation-status" role="status" hidden></p>
+            </form>
             <?php else: ?>
             <form class="enquiry-form" action="./#enquire" method="post">
                 <?php if ($received): ?><p class="notice" role="status"><?= $received === 'reservation' ? 'Your reservation request was received. The team will be in touch to confirm availability.' : 'Your enquiry was received. The team will get back to you using the contact details you provided.' ?></p><?php endif; ?>

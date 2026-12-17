@@ -37,11 +37,22 @@
             <div class="hero-visual">
                 <span class="hero-spark" aria-hidden="true">✦</span>
                 <div class="hero-photo"><img src="public/assets/hero.webp" width="768" height="512" fetchpriority="high" alt="Illustrative scene of two young children playing with wooden rainbow blocks"></div>
-                <span class="photo-label" aria-hidden="true"><span>✷</span> Play to learn!</span>
+                <a class="video-trigger" href="public/assets/play-preview.mp4" data-video>
+                    <span class="video-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7L8 5Z" fill="currentColor" stroke="none"/></svg></span>
+                    <span><strong>Watch a play preview</strong><small>10 seconds · Illustrative video</small></span>
+                </a>
                 <span class="hero-dots" aria-hidden="true">•••</span>
             </div>
         </div>
     </section>
+    <dialog class="lightbox video-dialog" id="play-preview" aria-labelledby="video-title">
+        <div class="video-dialog-header">
+            <h2 id="video-title">A little look at play</h2>
+            <form method="dialog"><button aria-label="Close video">×</button></form>
+        </div>
+        <video controls playsinline muted preload="none" width="768" height="432" poster="public/assets/hero.webp" aria-label="Silent play preview showing creative play, story time, and hands-on learning"></video>
+        <p>Illustrative scenes of creative play, story time, and hands-on learning.</p>
+    </dialog>
     <div class="features">
         <ul class="wrap">
             <li><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="8" height="8" rx="2"/><circle cx="17" cy="16" r="4"/><path d="m12 3 4 6H8z"/></svg></span> Play-based learning</li>

@@ -20,4 +20,6 @@ Use PHP 8.3 or later with PDO SQLite enabled. From the project directory, run `p
 
 ## Site content
 
-Program ages, enrollment information, and visiting details came from the hub’s [mirrored Facebook posts](https://www.govserv.org/PH/Talavera/331568440047928/Playpals-Learning-Hub---Talavera). The program and enrollment copy can be updated in `public/index.php`. Gallery images are AI-generated illustrations of activity types. The page links to the hub’s [Facebook gallery and updates](https://www.facebook.com/playtalaveralearnhub/).
+Program ages, enrollment information, and visiting details came from the hub’s [mirrored Facebook posts](https://www.govserv.org/PH/Talavera/331568440047928/Playpals-Learning-Hub---Talavera). The program and enrollment copy can be updated in `public/index.php`. The gallery and silent hero video use AI-generated illustrations of activity types. The page links to the hub’s [Facebook gallery and updates](https://www.facebook.com/playtalaveralearnhub/).
+
+Nunito is served locally under the [SIL Open Font License](public/assets/nunito-OFL.txt).

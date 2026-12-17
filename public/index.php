@@ -104,6 +104,7 @@ $icons = [
     'pin' => '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
     'calendar' => '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 10h18m-12 5 2 2 4-4"/>',
     'spark' => '<path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/>',
+    'play' => '<path d="M8 5v14l11-7L8 5Z" fill="currentColor" stroke="none"/>',
 ];
 function icon($name)
 {
@@ -150,11 +151,22 @@ function icon($name)
             <div class="hero-visual">
                 <span class="hero-spark" aria-hidden="true">✦</span>
                 <div class="hero-photo"><img src="<?= $assets ?>hero.webp" width="768" height="512" fetchpriority="high" alt="Illustrative scene of two young children playing with wooden rainbow blocks"></div>
-                <span class="photo-label" aria-hidden="true"><span>✷</span> Play to learn!</span>
+                <a class="video-trigger" href="<?= $assets ?>play-preview.mp4" data-video>
+                    <span class="video-icon"><?= icon('play') ?></span>
+                    <span><strong>Watch a play preview</strong><small>10 seconds · Illustrative video</small></span>
+                </a>
                 <span class="hero-dots" aria-hidden="true">•••</span>
             </div>
         </div>
     </section>
+    <dialog class="lightbox video-dialog" id="play-preview" aria-labelledby="video-title">
+        <div class="video-dialog-header">
+            <h2 id="video-title">A little look at play</h2>
+            <form method="dialog"><button aria-label="Close video">×</button></form>
+        </div>
+        <video controls playsinline muted preload="none" width="768" height="432" poster="<?= $assets ?>hero.webp" aria-label="Silent play preview showing creative play, story time, and hands-on learning"></video>
+        <p>Illustrative scenes of creative play, story time, and hands-on learning.</p>
+    </dialog>
     <div class="features">
         <ul class="wrap">
             <li><span><?= icon('shapes') ?></span> Play-based learning</li>

@@ -11,6 +11,27 @@ function updateMenu(open = false) {
     menu.setAttribute('aria-expanded', String(mobile.matches && open));
 }
 
+const videoLink = document.querySelector('[data-video]');
+const playerDialog = document.querySelector('#play-preview');
+if (videoLink && playerDialog && typeof playerDialog.showModal === 'function') {
+    const player = playerDialog.querySelector('video');
+    videoLink.setAttribute('aria-haspopup', 'dialog');
+    videoLink.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        playerDialog.showModal();
+        if (!player.hasAttribute('src')) player.src = videoLink.href;
+        player.play().catch(() => {
+            // Native controls remain available if the browser blocks playback.
+        });
+    });
+    playerDialog.addEventListener('close', () => {
+        player.pause();
+        if (player.readyState) player.currentTime = 0;
+        videoLink.focus();
+    });
+}
+
 header.classList.add('is-enhanced');
 updateMenu();
 mobile.addEventListener('change', () => updateMenu());
@@ -42,7 +63,7 @@ if (kind && program) {
     });
 }
 
-const lightbox = document.querySelector('.lightbox');
+const lightbox = document.querySelector('#gallery .lightbox');
 if (typeof lightbox.showModal === 'function') {
     const photo = lightbox.querySelector('img');
     const caption = lightbox.querySelector('p');

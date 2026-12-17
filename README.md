@@ -1,1 +1,17 @@
-# playpalstalaveralearnhub
+# Playpals Talavera Learning Hub
+
+A responsive website for the play-based learning hub in La Torre, Talavera, Nueva Ecija. It uses PHP, SQLite, HTML, CSS, and vanilla JavaScript.
+
+## Run locally
+
+Use PHP 8.3 or later with PDO SQLite enabled. From the project directory, run `php -S 127.0.0.1:8000 -t public` and open [the local preview](http://127.0.0.1:8000).
+
+## Host and receive requests
+
+- Set the hosting document root to `public/` and serve the site over HTTPS.
+- PHP stores enquiries and reservation requests in `storage/requests.sqlite` by default. On a host with disposable releases, set `PLAYPALS_DB` to an absolute SQLite file path in a persistent directory outside the document root. Give the PHP process write access to that directory.
+- Staff with server access can run `php requests.php` from the project directory to review submissions as newline-delimited JSON. Use the same `PLAYPALS_DB` setting as the website. Staff contact families using the details they provided and confirm available class slots directly.
+
+## Site content
+
+Program ages, enrollment information, and visiting details came from the hub’s [mirrored Facebook posts](https://www.govserv.org/PH/Talavera/331568440047928/Playpals-Learning-Hub---Talavera). The program and enrollment copy can be updated in `public/index.php`. Gallery images are AI-generated illustrations of activity types. The page links to the hub’s [Facebook gallery and updates](https://www.facebook.com/playtalaveralearnhub/).

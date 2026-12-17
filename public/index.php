@@ -1,0 +1,241 @@
+<?php
+require dirname(__DIR__) . '/app.php';
+
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header("Content-Security-Policy: default-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+ini_set('session.use_strict_mode', '1');
+ini_set('session.use_only_cookies', '1');
+session_set_cookie_params(0, '/', '', !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', true);
+session_start();
+if (!isset($_SESSION['token'])) {
+    $_SESSION['token'] = bin2hex(function_exists('random_bytes') ? random_bytes(32) : openssl_random_pseudo_bytes(32));
+}
+
+$programs = [
+    'Parent–Infant' => ['13–23 months', 'First discoveries with a parent by their side, through music, movement and sensory play.', 'pink', 'heart'],
+    'Toddler Pals' => ['23–34 months', 'Hands-on play, new words and little friendships for busy, curious toddlers.', 'yellow', 'shapes'],
+    'Pre-Kindy Pals' => ['35–45 months', 'Stories, art and group play that help little learners find their confidence.', 'green', 'sun'],
+    'Kinder Champ' => ['3–4½ years', 'Playful activities that build independence and help children get ready for school.', 'blue', 'book'],
+];
+$programOptions = array_merge(array_keys($programs), ['1-on-1 Tutorials']);
+$form = ['kind' => 'enquiry', 'parent' => '', 'contact' => '', 'program' => '', 'message' => ''];
+$errors = [];
+$received = isset($_SESSION['received']) ? $_SESSION['received'] : '';
+unset($_SESSION['received']);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    foreach ($form as $field => $default) {
+        $form[$field] = isset($_POST[$field]) && is_string($_POST[$field]) ? trim($_POST[$field]) : $default;
+    }
+    $token = isset($_POST['token']) && is_string($_POST['token']) ? $_POST['token'] : '';
+    $validToken = hash_equals($_SESSION['token'], $token);
+    $validContact = filter_var($form['contact'], FILTER_VALIDATE_EMAIL)
+        || (preg_match('/^\+?[0-9][0-9 ().-]+$/D', $form['contact'])
+            && preg_match('/^[0-9]{7,15}$/D', preg_replace('/\D/', '', $form['contact'])));
+
+    if (!$validToken || !empty($_POST['website'])) {
+        $errors[] = 'Please reload this page and try again.';
+    }
+    if (!preg_match('//u', implode('', $form))) {
+        $errors[] = 'Please use valid text in the form.';
+    }
+    if (!in_array($form['kind'], ['enquiry', 'reservation'], true)) {
+        $errors[] = 'Choose an enquiry or reservation request.';
+    }
+    if ($form['parent'] === '' || strlen($form['parent']) > 120) {
+        $errors[] = 'Enter your name using 120 characters or fewer.';
+    }
+    if (!$validContact || strlen($form['contact']) > 150) {
+        $errors[] = 'Enter a valid email address or mobile number.';
+    }
+    if (($form['program'] !== '' || $form['kind'] === 'reservation') && !in_array($form['program'], $programOptions, true)) {
+        $errors[] = 'Choose a program for your request.';
+    }
+    if (strlen($form['message']) > 1000) {
+        $errors[] = 'Keep your message to 1,000 characters or fewer.';
+    }
+    if (!$errors) {
+        try {
+            $statement = requestStore()->prepare('INSERT INTO requests (token, kind, parent, contact, program, message)
+                VALUES (:token, :kind, :parent, :contact, :program, :message)');
+            $statement->execute($form + ['token' => $token]);
+            unset($_SESSION['token']);
+            $_SESSION['received'] = $form['kind'];
+            header('Location: ./#enquire', true, 303);
+            exit;
+        } catch (Exception $exception) {
+            error_log('Playpals request storage failed: ' . $exception->getCode());
+            $errors[] = 'We couldn’t save your request. Please try again or contact us on Facebook.';
+            http_response_code(503);
+        }
+    } else {
+        http_response_code(422);
+    }
+}
+
+$facebook = 'https://www.facebook.com/playtalaveralearnhub/';
+$directions = 'https://maps.app.goo.gl/C2c638EFMtYZgMuX7';
+$manilaToday = new DateTimeImmutable('today', new DateTimeZone('Asia/Manila'));
+$enrollmentCopy = $manilaToday < new DateTimeImmutable('2027-04-01', new DateTimeZone('Asia/Manila'))
+    ? 'Ask about January–March 2027 classes, Saturday Parent–Infant sessions and any current enrollment offers.'
+    : 'Ask about upcoming classes, available schedules and current enrollment offers.';
+$gallery = [
+    ['painting', 'Little artists', 'Hands painting with bright colors'],
+    ['storytime', 'Story time', 'A teacher reading a picture book with preschoolers'],
+    ['building', 'Hands-on discovery', 'A child sorting colorful wooden shapes'],
+];
+$icons = [
+    'heart' => '<path d="M20.8 5.8a5.1 5.1 0 0 0-7.2 0L12 7.4l-1.6-1.6a5.1 5.1 0 0 0-7.2 7.2L12 22l8.8-9a5.1 5.1 0 0 0 0-7.2Z"/>',
+    'shapes' => '<rect x="3" y="12" width="8" height="8" rx="2"/><circle cx="17" cy="16" r="4"/><path d="m12 3 4 6H8z"/>',
+    'sun' => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+    'book' => '<path d="M12 6c-3-2-6-2.5-9-2v15c3-.5 6 0 9 2 3-2 6-2.5 9-2V4c-3-.5-6 0-9 2Zm0 0v15"/>',
+    'pin' => '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+    'calendar' => '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 10h18m-12 5 2 2 4-4"/>',
+    'spark' => '<path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/>',
+];
+function icon($name)
+{
+    global $icons;
+    return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' . $icons[$name] . '</svg>';
+}
+?>
+<!doctype html>
+<html lang="en-PH">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Play-based classes for toddlers and preschoolers in La Torre, Talavera, Nueva Ecija. Explore Playpals programs and request a class slot.">
+    <meta name="theme-color" content="#fff8ee">
+    <title>Playpals Talavera Learning Hub</title>
+    <link rel="icon" href="assets/playpals.webp" type="image/webp">
+    <link rel="stylesheet" href="assets/site.css">
+    <script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+    <div class="wrap header-inner">
+        <a href="./" class="brand" aria-label="Playpals Talavera Learning Hub home"><img src="assets/playpals.webp" width="421" height="216" alt="Playpals Talavera Learning Hub"></a>
+        <button class="menu" type="button" aria-expanded="false" aria-controls="navigation" hidden>Menu <span aria-hidden="true">☰</span></button>
+        <nav id="navigation" aria-label="Main navigation">
+            <a href="#programs">Programs</a><a href="#gallery">Gallery</a><a href="#offers">Offers</a><a href="#visit">Visit us</a>
+            <a class="button primary nav-cta" href="#enquire" data-kind="enquiry">Enquire now <span aria-hidden="true">↗</span></a>
+        </nav>
+    </div>
+</header>
+<main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap hero-inner">
+            <div class="hero-copy">
+                <p class="eyebrow location"><?= icon('pin') ?> La Torre, Talavera · Nueva Ecija</p>
+                <h1 id="hero-title">Little steps.<br><span>Big discoveries<span class="period">.</span></span></h1>
+                <p class="hero-description">A joyful first learning space for toddlers and preschoolers. Come play, make friends and grow with us at Playpals Talavera.</p>
+                <div class="actions">
+                    <a class="button primary" href="#programs">Explore programs <span aria-hidden="true">→</span></a>
+                    <a class="button outline" href="?type=reservation#enquire" data-kind="reservation">Request a slot</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <span class="hero-spark" aria-hidden="true">✦</span>
+                <div class="hero-photo"><img src="assets/hero.webp" width="768" height="512" fetchpriority="high" alt="Illustrative scene of two young children playing with wooden rainbow blocks"></div>
+                <span class="photo-label" aria-hidden="true"><span>✷</span> Play to learn!</span>
+                <span class="hero-dots" aria-hidden="true">•••</span>
+            </div>
+        </div>
+    </section>
+    <div class="features">
+        <ul class="wrap">
+            <li><span><?= icon('shapes') ?></span> Play-based learning</li>
+            <li><span><?= icon('heart') ?></span> Parent–infant classes</li>
+            <li><span><?= icon('book') ?></span> One-on-one tutorials</li>
+        </ul>
+    </div>
+    <section class="section wrap" id="programs" aria-labelledby="programs-title">
+        <div class="section-heading">
+            <p class="eyebrow">Our programs</p>
+            <h2 id="programs-title">Find your little one’s fit.</h2>
+            <p>From first discoveries with a parent to getting ready for school.</p>
+        </div>
+        <div class="programs">
+            <?php foreach ($programs as $name => $program): ?>
+            <article class="program <?= escape($program[2]) ?>">
+                <span class="program-icon"><?= icon($program[3]) ?></span>
+                <p class="age"><?= escape($program[0]) ?></p>
+                <h3><?= escape($name) ?></h3>
+                <p><?= escape($program[1]) ?></p>
+                <a href="?program=<?= rawurlencode($name) ?>#enquire" data-kind="enquiry" data-program="<?= escape($name) ?>">Ask about this class <span aria-hidden="true">→</span></a>
+            </article>
+            <?php endforeach; ?>
+        </div>
+        <div class="tutorial"><span class="program-icon"><?= icon('book') ?></span><div><h3>One-on-one tutorials</h3><p>Personalized support with reading, writing, maths and foundational skills.</p></div><a href="?program=1-on-1%20Tutorials#enquire" data-kind="enquiry" data-program="1-on-1 Tutorials">Ask about tutorials <span aria-hidden="true">→</span></a></div>
+    </section>
+    <section class="section gallery-section" id="gallery" aria-labelledby="gallery-title">
+        <div class="wrap">
+            <div class="section-heading"><p class="eyebrow">Gallery</p><h2 id="gallery-title">A little look at play.</h2><p>Illustrative images of the kinds of activities little learners can explore.</p></div>
+            <div class="gallery-grid">
+                <?php foreach ($gallery as $photo): ?>
+                <a class="gallery-card" href="assets/<?= escape($photo[0]) ?>.webp" data-photo="<?= escape($photo[1]) ?>"><img src="assets/<?= escape($photo[0]) ?>.webp" alt="<?= escape($photo[2]) ?>" width="768" height="512" loading="lazy"><span><?= escape($photo[1]) ?> <span aria-hidden="true">↗</span></span></a>
+                <?php endforeach; ?>
+            </div>
+            <p class="gallery-link"><a href="<?= escape($facebook) ?>">See real moments on Facebook <span aria-hidden="true">↗</span></a></p>
+            <dialog class="lightbox" aria-labelledby="photo-caption"><form method="dialog"><button aria-label="Close photo">×</button></form><img alt=""><p id="photo-caption"></p></dialog>
+        </div>
+    </section>
+    <section class="section wrap offers" id="offers" aria-labelledby="offers-title">
+        <div class="offer-banner">
+            <div><p class="eyebrow">Offers &amp; enrollment</p><h2 id="offers-title">Make room for a new adventure.</h2><p><?= escape($enrollmentCopy) ?></p><a class="button dark" href="?type=reservation#enquire" data-kind="reservation">Request a slot <span aria-hidden="true">→</span></a></div>
+            <div class="offer-art" aria-hidden="true"><span>✦</span><?= icon('calendar') ?><span>✦</span></div>
+        </div>
+    </section>
+    <?php
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        if (isset($_GET['type']) && $_GET['type'] === 'reservation') {
+            $form['kind'] = 'reservation';
+        }
+        if (isset($_GET['program']) && in_array($_GET['program'], $programOptions, true)) {
+            $form['program'] = $_GET['program'];
+        }
+    }
+    ?>
+    <section class="section contact-section" id="enquire" aria-labelledby="enquiry-title">
+        <div class="wrap contact-grid">
+            <div class="contact-copy">
+                <p class="eyebrow">Get in touch</p><h2 id="enquiry-title">Let’s meet your little pal.</h2><p>Tell us what you’re looking for and we’ll help you find the right class or check available slots.</p>
+                <div class="visit" id="visit">
+                    <h3>Visit the hub</h3><p>La Torre, Talavera, Nueva Ecija<br>Landmark: Mini Mart</p><p>Monday–Friday, 8:00 am–4:30 pm<br><a href="tel:+639462634108">0946 263 4108</a></p>
+                    <div class="visit-links"><a href="<?= escape($directions) ?>">Get directions ↗</a><a href="<?= escape($facebook) ?>">Facebook ↗</a></div>
+                </div>
+            </div>
+            <form class="enquiry-form" action="./#enquire" method="post">
+                <?php if ($received): ?><p class="notice" role="status"><?= $received === 'reservation' ? 'Your reservation request was received. The team will be in touch to confirm availability.' : 'Your enquiry was received. The team will get back to you using the contact details you provided.' ?></p><?php endif; ?>
+                <?php if ($errors): ?><div class="notice error" role="alert"><ul><?php foreach ($errors as $error): ?><li><?= escape($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
+                <input type="hidden" name="token" value="<?= escape($_SESSION['token']) ?>">
+                <div hidden><label>Leave blank <input name="website" autocomplete="off" tabindex="-1"></label></div>
+                <label>How can we help?
+                    <select name="kind" id="request-kind">
+                        <option value="enquiry" <?= $form['kind'] === 'enquiry' ? 'selected' : '' ?>>Make an enquiry</option>
+                        <option value="reservation" <?= $form['kind'] === 'reservation' ? 'selected' : '' ?>>Request a reservation</option>
+                    </select>
+                </label>
+                <div class="name-row">
+                    <label>Parent or guardian name <input name="parent" autocomplete="name" maxlength="120" value="<?= escape($form['parent']) ?>" required></label>
+                    <label>Email or mobile number <input name="contact" maxlength="150" value="<?= escape($form['contact']) ?>" required></label>
+                </div>
+                <label>Program
+                    <select name="program" id="request-program">
+                        <option value="">Help me choose</option>
+                        <?php foreach ($programOptions as $option): ?><option <?= $form['program'] === $option ? 'selected' : '' ?>><?= escape($option) ?></option><?php endforeach; ?>
+                    </select>
+                </label>
+                <label><span>Anything you’d like to ask? <span class="optional">(optional)</span></span><textarea name="message" rows="3" maxlength="1000"><?= escape($form['message']) ?></textarea></label>
+                <p class="form-note">We’ll use your contact details to reply. The hub confirms all reservations directly.</p>
+                <button class="button primary" type="submit">Send request <span aria-hidden="true">→</span></button>
+            </form>
+        </div>
+    </section>
+</main>
+<footer class="footer"><div class="wrap footer-inner"><img src="assets/playpals.webp" alt="" width="421" height="216" loading="lazy"><p>© <?= date('Y') ?> Playpals Talavera Learning Hub</p><a href="<?= escape($facebook) ?>">Find us on Facebook ↗</a></div></footer>
+</body>
+</html>

@@ -1,16 +1,22 @@
 <?php
 require dirname(__DIR__) . '/app.php';
 
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
-header('Referrer-Policy: strict-origin-when-cross-origin');
-header("Content-Security-Policy: default-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
-ini_set('session.use_strict_mode', '1');
-ini_set('session.use_only_cookies', '1');
-session_set_cookie_params(0, '/', '', !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', true);
-session_start();
-if (!isset($_SESSION['token'])) {
-    $_SESSION['token'] = bin2hex(function_exists('random_bytes') ? random_bytes(32) : openssl_random_pseudo_bytes(32));
+$pages = PHP_SAPI === 'cli';
+$assets = $pages ? 'public/assets/' : 'assets/';
+$reservationLink = $pages ? '#enquire' : '?type=reservation#enquire';
+$requestMethod = $pages ? 'GET' : $_SERVER['REQUEST_METHOD'];
+if (!$pages) {
+    header('Cache-Control: no-store');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header("Content-Security-Policy: default-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    session_set_cookie_params(0, '/', '', !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', true);
+    session_start();
+    if (!isset($_SESSION['token'])) {
+        $_SESSION['token'] = bin2hex(function_exists('random_bytes') ? random_bytes(32) : openssl_random_pseudo_bytes(32));
+    }
 }
 
 $programs = [
@@ -22,10 +28,13 @@ $programs = [
 $programOptions = array_merge(array_keys($programs), ['1-on-1 Tutorials']);
 $form = ['kind' => 'enquiry', 'parent' => '', 'contact' => '', 'program' => '', 'message' => ''];
 $errors = [];
-$received = isset($_SESSION['received']) ? $_SESSION['received'] : '';
-unset($_SESSION['received']);
+$received = '';
+if (!$pages && isset($_SESSION['received'])) {
+    $received = $_SESSION['received'];
+    unset($_SESSION['received']);
+}
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($requestMethod === 'POST') {
     foreach ($form as $field => $default) {
         $form[$field] = isset($_POST[$field]) && is_string($_POST[$field]) ? trim($_POST[$field]) : $default;
     }
@@ -78,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $facebook = 'https://www.facebook.com/playtalaveralearnhub/';
 $directions = 'https://maps.app.goo.gl/C2c638EFMtYZgMuX7';
 $manilaToday = new DateTimeImmutable('today', new DateTimeZone('Asia/Manila'));
-$enrollmentCopy = $manilaToday < new DateTimeImmutable('2027-04-01', new DateTimeZone('Asia/Manila'))
+$enrollmentCopy = !$pages && $manilaToday < new DateTimeImmutable('2027-04-01', new DateTimeZone('Asia/Manila'))
     ? 'Ask about January–March 2027 classes, Saturday Parent–Infant sessions and any current enrollment offers.'
     : 'Ask about upcoming classes, available schedules and current enrollment offers.';
 $gallery = [
@@ -109,15 +118,15 @@ function icon($name)
     <meta name="description" content="Play-based classes for toddlers and preschoolers in La Torre, Talavera, Nueva Ecija. Explore Playpals programs and request a class slot.">
     <meta name="theme-color" content="#fff8ee">
     <title>Playpals Talavera Learning Hub</title>
-    <link rel="icon" href="assets/playpals.webp" type="image/webp">
-    <link rel="stylesheet" href="assets/site.css">
-    <script src="assets/site.js" defer></script>
+    <link rel="icon" href="<?= $assets ?>playpals.webp" type="image/webp">
+    <link rel="stylesheet" href="<?= $assets ?>site.css">
+    <script src="<?= $assets ?>site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
     <div class="wrap header-inner">
-        <a href="./" class="brand" aria-label="Playpals Talavera Learning Hub home"><img src="assets/playpals.webp" width="421" height="216" alt="Playpals Talavera Learning Hub"></a>
+        <a href="./" class="brand" aria-label="Playpals Talavera Learning Hub home"><img src="<?= $assets ?>playpals.webp" width="421" height="216" alt="Playpals Talavera Learning Hub"></a>
         <button class="menu" type="button" aria-expanded="false" aria-controls="navigation" hidden>Menu <span aria-hidden="true">☰</span></button>
         <nav id="navigation" aria-label="Main navigation">
             <a href="#programs">Programs</a><a href="#gallery">Gallery</a><a href="#offers">Offers</a><a href="#visit">Visit us</a>
@@ -134,12 +143,12 @@ function icon($name)
                 <p class="hero-description">A joyful first learning space for toddlers and preschoolers. Come play, make friends and grow with us at Playpals Talavera.</p>
                 <div class="actions">
                     <a class="button primary" href="#programs">Explore programs <span aria-hidden="true">→</span></a>
-                    <a class="button outline" href="?type=reservation#enquire" data-kind="reservation">Request a slot</a>
+                    <a class="button outline" href="<?= $reservationLink ?>" data-kind="reservation">Request a slot</a>
                 </div>
             </div>
             <div class="hero-visual">
                 <span class="hero-spark" aria-hidden="true">✦</span>
-                <div class="hero-photo"><img src="assets/hero.webp" width="768" height="512" fetchpriority="high" alt="Illustrative scene of two young children playing with wooden rainbow blocks"></div>
+                <div class="hero-photo"><img src="<?= $assets ?>hero.webp" width="768" height="512" fetchpriority="high" alt="Illustrative scene of two young children playing with wooden rainbow blocks"></div>
                 <span class="photo-label" aria-hidden="true"><span>✷</span> Play to learn!</span>
                 <span class="hero-dots" aria-hidden="true">•••</span>
             </div>
@@ -165,18 +174,18 @@ function icon($name)
                 <p class="age"><?= escape($program[0]) ?></p>
                 <h3><?= escape($name) ?></h3>
                 <p><?= escape($program[1]) ?></p>
-                <a href="?program=<?= rawurlencode($name) ?>#enquire" data-kind="enquiry" data-program="<?= escape($name) ?>">Ask about this class <span aria-hidden="true">→</span></a>
+                <a href="<?= $pages ? '' : '?program=' . rawurlencode($name) ?>#enquire" data-kind="enquiry" data-program="<?= escape($name) ?>">Ask about this class <span aria-hidden="true">→</span></a>
             </article>
             <?php endforeach; ?>
         </div>
-        <div class="tutorial"><span class="program-icon"><?= icon('book') ?></span><div><h3>One-on-one tutorials</h3><p>Personalized support with reading, writing, maths and foundational skills.</p></div><a href="?program=1-on-1%20Tutorials#enquire" data-kind="enquiry" data-program="1-on-1 Tutorials">Ask about tutorials <span aria-hidden="true">→</span></a></div>
+        <div class="tutorial"><span class="program-icon"><?= icon('book') ?></span><div><h3>One-on-one tutorials</h3><p>Personalized support with reading, writing, maths and foundational skills.</p></div><a href="<?= $pages ? '' : '?program=1-on-1%20Tutorials' ?>#enquire" data-kind="enquiry" data-program="1-on-1 Tutorials">Ask about tutorials <span aria-hidden="true">→</span></a></div>
     </section>
     <section class="section gallery-section" id="gallery" aria-labelledby="gallery-title">
         <div class="wrap">
             <div class="section-heading"><p class="eyebrow">Gallery</p><h2 id="gallery-title">A little look at play.</h2><p>Illustrative images of the kinds of activities little learners can explore.</p></div>
             <div class="gallery-grid">
                 <?php foreach ($gallery as $photo): ?>
-                <a class="gallery-card" href="assets/<?= escape($photo[0]) ?>.webp" data-photo="<?= escape($photo[1]) ?>"><img src="assets/<?= escape($photo[0]) ?>.webp" alt="<?= escape($photo[2]) ?>" width="768" height="512" loading="lazy"><span><?= escape($photo[1]) ?> <span aria-hidden="true">↗</span></span></a>
+                <a class="gallery-card" href="<?= $assets . escape($photo[0]) ?>.webp" data-photo="<?= escape($photo[1]) ?>"><img src="<?= $assets . escape($photo[0]) ?>.webp" alt="<?= escape($photo[2]) ?>" width="768" height="512" loading="lazy"><span><?= escape($photo[1]) ?> <span aria-hidden="true">↗</span></span></a>
                 <?php endforeach; ?>
             </div>
             <p class="gallery-link"><a href="<?= escape($facebook) ?>">See real moments on Facebook <span aria-hidden="true">↗</span></a></p>
@@ -185,12 +194,12 @@ function icon($name)
     </section>
     <section class="section wrap offers" id="offers" aria-labelledby="offers-title">
         <div class="offer-banner">
-            <div><p class="eyebrow">Offers &amp; enrollment</p><h2 id="offers-title">Make room for a new adventure.</h2><p><?= escape($enrollmentCopy) ?></p><a class="button dark" href="?type=reservation#enquire" data-kind="reservation">Request a slot <span aria-hidden="true">→</span></a></div>
+            <div><p class="eyebrow">Offers &amp; enrollment</p><h2 id="offers-title">Make room for a new adventure.</h2><p><?= escape($enrollmentCopy) ?></p><a class="button dark" href="<?= $reservationLink ?>" data-kind="reservation">Request a slot <span aria-hidden="true">→</span></a></div>
             <div class="offer-art" aria-hidden="true"><span>✦</span><?= icon('calendar') ?><span>✦</span></div>
         </div>
     </section>
     <?php
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    if (!$pages && $requestMethod === 'GET') {
         if (isset($_GET['type']) && $_GET['type'] === 'reservation') {
             $form['kind'] = 'reservation';
         }
@@ -208,6 +217,16 @@ function icon($name)
                     <div class="visit-links"><a href="<?= escape($directions) ?>">Get directions ↗</a><a href="<?= escape($facebook) ?>">Facebook ↗</a></div>
                 </div>
             </div>
+            <?php if ($pages): ?>
+            <div class="enquiry-form">
+                <h3>Enquiries and reservations</h3>
+                <p>Message Playpals on Facebook or call the hub to ask about classes, schedules and available slots.</p>
+                <div class="visit-links">
+                    <a class="button primary" href="<?= escape($facebook) ?>">Open Facebook <span aria-hidden="true">↗</span></a>
+                    <a class="button outline" href="tel:+639462634108">Call the hub</a>
+                </div>
+            </div>
+            <?php else: ?>
             <form class="enquiry-form" action="./#enquire" method="post">
                 <?php if ($received): ?><p class="notice" role="status"><?= $received === 'reservation' ? 'Your reservation request was received. The team will be in touch to confirm availability.' : 'Your enquiry was received. The team will get back to you using the contact details you provided.' ?></p><?php endif; ?>
                 <?php if ($errors): ?><div class="notice error" role="alert"><ul><?php foreach ($errors as $error): ?><li><?= escape($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
@@ -233,9 +252,10 @@ function icon($name)
                 <p class="form-note">We’ll use your contact details to reply. The hub confirms all reservations directly.</p>
                 <button class="button primary" type="submit">Send request <span aria-hidden="true">→</span></button>
             </form>
+            <?php endif; ?>
         </div>
     </section>
 </main>
-<footer class="footer"><div class="wrap footer-inner"><img src="assets/playpals.webp" alt="" width="421" height="216" loading="lazy"><p>© <?= date('Y') ?> Playpals Talavera Learning Hub</p><a href="<?= escape($facebook) ?>">Find us on Facebook ↗</a></div></footer>
+<footer class="footer"><div class="wrap footer-inner"><img src="<?= $assets ?>playpals.webp" alt="" width="421" height="216" loading="lazy"><p>© <?= date('Y') ?> Playpals Talavera Learning Hub</p><a href="<?= escape($facebook) ?>">Find us on Facebook ↗</a></div></footer>
 </body>
 </html>

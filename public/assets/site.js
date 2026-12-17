@@ -25,20 +25,22 @@ function updateProgram() {
     program.required = kind.value === 'reservation';
     program.options[0].textContent = program.required ? 'Choose a program' : 'Help me choose';
 }
-kind.addEventListener('change', updateProgram);
-updateProgram();
+if (kind && program) {
+    kind.addEventListener('change', updateProgram);
+    updateProgram();
 
-document.querySelectorAll('[data-kind]').forEach((link) => {
-    link.addEventListener('click', (event) => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        kind.value = link.dataset.kind;
-        if (link.dataset.program) program.value = link.dataset.program;
-        updateProgram();
-        window.location.hash = 'enquire';
-        kind.focus({ preventScroll: true });
+    document.querySelectorAll('[data-kind]').forEach((link) => {
+        link.addEventListener('click', (event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            kind.value = link.dataset.kind;
+            if (link.dataset.program) program.value = link.dataset.program;
+            updateProgram();
+            window.location.hash = 'enquire';
+            kind.focus({ preventScroll: true });
+        });
     });
-});
+}
 
 const lightbox = document.querySelector('.lightbox');
 if (typeof lightbox.showModal === 'function') {

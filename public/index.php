@@ -99,6 +99,11 @@ $gallery = [
     ['storytime', 'Story time', 'A teacher reading a picture book with preschoolers'],
     ['building', 'Hands-on discovery', 'A child sorting colorful wooden shapes'],
 ];
+$activities = [
+    ['shapes', 'Explore with their hands', 'Sorting shapes, stacking blocks and experimenting with color give little hands plenty to try.', 'yellow'],
+    ['book', 'Share a story', 'Picture books and simple conversations give children a chance to point, name things and share what they notice.', 'pink'],
+    ['sun', 'Move and play together', 'Songs, movement and group play give little learners opportunities to join in and take turns.', 'green'],
+];
 $icons = [
     'heart' => '<path d="M20.8 5.8a5.1 5.1 0 0 0-7.2 0L12 7.4l-1.6-1.6a5.1 5.1 0 0 0-7.2 7.2L12 22l8.8-9a5.1 5.1 0 0 0 0-7.2Z"/>',
     'shapes' => '<rect x="3" y="12" width="8" height="8" rx="2"/><circle cx="17" cy="16" r="4"/><path d="m12 3 4 6H8z"/>',
@@ -120,7 +125,7 @@ function icon($name)
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Play-based classes for toddlers and preschoolers in La Torre, Talavera, Nueva Ecija. Explore Playpals programs and request a class slot.">
+    <meta name="description" content="Explore Playpals Talavera’s toddler and preschool programs, class activities, family updates and first-visit guide. Request a slot in La Torre, Talavera, Nueva Ecija.">
     <meta name="theme-color" content="#fff8ee">
     <title>Playpals Talavera Learning Hub</title>
     <link rel="icon" href="<?= $assets ?>playpals.webp" type="image/webp">
@@ -134,7 +139,7 @@ function icon($name)
         <a href="./" class="brand" aria-label="Playpals Talavera Learning Hub home"><img src="<?= $assets ?>playpals.webp" width="421" height="216" alt="Playpals Talavera Learning Hub"></a>
         <button class="menu" type="button" aria-expanded="false" aria-controls="navigation" hidden>Menu <span aria-hidden="true">☰</span></button>
         <nav id="navigation" aria-label="Main navigation">
-            <a href="#programs">Programs</a><a href="#gallery">Gallery</a><a href="#offers">Offers</a><a href="#visit">Visit us</a>
+            <a href="#programs">Programs</a><a href="#activities">Activities</a><a href="#gallery">Gallery</a><a href="#offers">Offers</a><a href="#visit">Visit us</a>
             <a class="button primary nav-cta" href="#enquire" data-kind="enquiry">Enquire now <span aria-hidden="true">↗</span></a>
         </nav>
     </div>
@@ -204,6 +209,26 @@ function icon($name)
         </div>
         <div class="tutorial"><span class="program-icon"><?= icon('book') ?></span><div><h3>One-on-one tutorials</h3><p>Personalized support with reading, writing, maths and foundational skills.</p></div><a href="<?= $pages ? '' : '?program=1-on-1%20Tutorials' ?>#enquire" data-kind="enquiry" data-program="1-on-1 Tutorials">Ask about tutorials <span aria-hidden="true">→</span></a></div>
     </section>
+    <section class="section activity-section" id="activities" aria-labelledby="activities-title">
+        <div class="wrap">
+            <div class="activity-panel">
+                <div class="activity-intro">
+                    <p class="eyebrow">Class activities</p>
+                    <h2 id="activities-title">What play looks like.</h2>
+                    <p>Activities vary by program and age. Here are a few ways little learners can explore at Playpals.</p>
+                    <a href="#journal">Read the Playpals journal <span aria-hidden="true">↓</span></a>
+                </div>
+                <div class="activity-list">
+                    <?php foreach ($activities as $activity): ?>
+                    <article class="activity <?= escape($activity[3]) ?>">
+                        <span class="program-icon"><?= icon($activity[0]) ?></span>
+                        <div><h3><?= escape($activity[1]) ?></h3><p><?= escape($activity[2]) ?></p></div>
+                    </article>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </div>
+    </section>
     <section class="section gallery-section" id="gallery" aria-labelledby="gallery-title">
         <div class="wrap">
             <div class="section-heading"><p class="eyebrow">Gallery</p><h2 id="gallery-title">A little look at play.</h2><p>Illustrative images of the kinds of activities little learners can explore.</p></div>
@@ -216,10 +241,69 @@ function icon($name)
             <dialog class="lightbox" aria-labelledby="photo-caption"><form method="dialog"><button aria-label="Close photo">×</button></form><img alt=""><p id="photo-caption"></p></dialog>
         </div>
     </section>
+    <section class="section wrap journal" id="journal" aria-labelledby="journal-title">
+        <div class="editorial-heading">
+            <div><p class="eyebrow">The Playpals journal</p><h2 id="journal-title">From our playroom to yours.</h2><p>Class updates, moments from the hub, and simple play ideas to try at home.</p></div>
+            <a href="<?= escape($facebook) ?>">More on Facebook <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="journal-grid">
+            <article class="journal-card">
+                <figure class="journal-photo">
+                    <img src="<?= $assets ?>storytime.webp" alt="" width="768" height="512" loading="lazy" decoding="async">
+                    <figcaption>Illustration</figcaption>
+                </figure>
+                <div class="journal-body">
+                    <p class="eyebrow">Classroom moments · November 2026</p>
+                    <h3>Little storytellers at Book Week</h3>
+                    <p>Playpals invited children to bring a favorite book, share a story moment and dress up as a character.</p>
+                    <details class="read-more"><summary>Read about Book Week</summary>
+                        <p>The November announcement set aside November 16 for Toddler Class and November 17 for Pre-Kindy and Kinder Champ. The activity gave each group its own day to share favorite stories.</p>
+                        <p>Try the theme at home by letting your child choose the book. Pause on a favorite page and ask them to show you what they like about it.</p>
+                    </details>
+                </div>
+            </article>
+            <div class="journal-stack">
+                <article class="journal-card journal-note pink">
+                    <div class="journal-body">
+                        <p class="eyebrow">Class update</p><h3>Saturday play with a parent</h3>
+                        <p>Playpals announced Saturday Parent–Infant sessions starting January 2027.</p>
+                        <details class="read-more"><summary>Read the class update</summary>
+                            <p>The Saturday announcement lists ages 15–23 months and multiple time slots. A parent joins their child for activities such as music, movement and sensory play.</p>
+                            <p>Ask the hub to confirm the current schedule and which session fits your little one’s age.</p>
+                        </details>
+                    </div>
+                </article>
+                <article class="journal-card journal-note green">
+                    <div class="journal-body">
+                        <p class="eyebrow">Play at home</p><h3>Sort, stack and start again</h3>
+                        <p>Turn a handful of big blocks or stacking cups into a short game you can play together.</p>
+                        <details class="read-more"><summary>Try the stacking game</summary>
+                            <p>Use large, age-appropriate pieces and sit with your child. Start by making a two-piece stack, then take turns adding a piece. If the tower tips over, build it again or sort the pieces by color.</p>
+                        </details>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
     <section class="section wrap offers" id="offers" aria-labelledby="offers-title">
         <div class="offer-banner">
             <div><p class="eyebrow">Offers &amp; enrollment</p><h2 id="offers-title">Make room for a new adventure.</h2><p><?= escape($enrollmentCopy) ?></p><a class="button dark" href="<?= $reservationLink ?>" data-kind="reservation">Request a slot <span aria-hidden="true">→</span></a></div>
             <div class="offer-art" aria-hidden="true"><span>✦</span><?= icon('calendar') ?><span>✦</span></div>
+        </div>
+    </section>
+    <section class="section faq-section" id="faq" aria-labelledby="faq-title">
+        <div class="wrap faq-grid">
+            <div>
+                <p class="eyebrow">For parents</p><h2 id="faq-title">Planning your first visit?</h2>
+                <p>Here’s what to know when choosing a class or asking about a slot.</p>
+                <a class="button outline" href="#visit">Find the hub <span aria-hidden="true">↓</span></a>
+            </div>
+            <div class="faq-list">
+                <details><summary>Which program fits my child’s age?</summary><p>Start with the age ranges in <a href="#programs">our program guide</a>. If your child is between groups, ask the hub which class and schedule they recommend.</p></details>
+                <details><summary>Can I join the class with my child?</summary><p>In Parent–Infant sessions, a parent joins their little one for activities. Ask Playpals how drop-off or parent participation works for the other programs.</p></details>
+                <details><summary>What happens after I request a slot?</summary><p>The team replies to confirm availability and share the next steps. You can include a preferred day or time in your request.</p></details>
+                <details><summary>Where is the hub and when can we visit?</summary><p>Playpals is in La Torre, Talavera, Nueva Ecija, near Mini Mart. The hub lists visiting hours of Monday–Friday, 8:00 am to 4:30 pm. <a href="<?= escape($directions) ?>">Get directions</a>.</p></details>
+            </div>
         </div>
     </section>
     <?php
@@ -292,6 +376,6 @@ function icon($name)
         </div>
     </section>
 </main>
-<footer class="footer"><div class="wrap footer-inner"><img src="<?= $assets ?>playpals.webp" alt="" width="421" height="216" loading="lazy"><p>© <?= date('Y') ?> Playpals Talavera Learning Hub</p><a href="<?= escape($facebook) ?>">Find us on Facebook ↗</a></div></footer>
+<footer class="footer"><div class="wrap footer-inner"><img src="<?= $assets ?>playpals.webp" alt="" width="421" height="216" loading="lazy"><p>© <?= date('Y') ?> Playpals Talavera Learning Hub</p><div class="footer-links"><a href="#journal">Journal</a><a href="#faq">Parent FAQs</a><a href="<?= escape($facebook) ?>">Facebook ↗</a></div></div></footer>
 </body>
 </html>

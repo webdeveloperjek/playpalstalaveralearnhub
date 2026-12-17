@@ -3,7 +3,7 @@
 const menu = document.querySelector('.menu');
 const header = document.querySelector('.header-inner');
 const navigation = document.querySelector('#navigation');
-const mobile = window.matchMedia('(max-width: 700px)');
+const mobile = window.matchMedia('(max-width: 760px)');
 
 function updateMenu(open = false) {
     menu.hidden = !mobile.matches;
@@ -38,6 +38,12 @@ mobile.addEventListener('change', () => updateMenu());
 menu.addEventListener('click', () => updateMenu(navigation.hidden));
 navigation.addEventListener('click', (event) => {
     if (event.target.closest('a') && mobile.matches) updateMenu();
+});
+header.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && mobile.matches && !navigation.hidden) {
+        updateMenu();
+        menu.focus();
+    }
 });
 
 const kind = document.querySelector('#request-kind');

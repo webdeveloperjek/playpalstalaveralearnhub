@@ -86,6 +86,9 @@ if ($requestMethod === 'POST') {
 }
 
 $facebook = 'https://www.facebook.com/playtalaveralearnhub/';
+$facebookVideos = $facebook . 'videos/';
+$heroVideoFile = 'playpals-hero.mp4';
+$hasHeroVideo = is_file(__DIR__ . '/assets/' . $heroVideoFile);
 $directions = 'https://maps.app.goo.gl/C2c638EFMtYZgMuX7';
 $manilaToday = new DateTimeImmutable('today', new DateTimeZone('Asia/Manila'));
 $enrollmentCopy = !$pages && $manilaToday < new DateTimeImmutable('2027-04-01', new DateTimeZone('Asia/Manila'))
@@ -151,22 +154,30 @@ function icon($name)
             <div class="hero-visual">
                 <span class="hero-spark" aria-hidden="true">✦</span>
                 <div class="hero-photo"><img src="<?= $assets ?>hero.webp" width="768" height="512" fetchpriority="high" alt="Illustrative scene of two young children playing with wooden rainbow blocks"></div>
-                <a class="video-trigger" href="<?= $assets ?>play-preview.mp4" data-video>
+                <?php if ($hasHeroVideo): ?>
+                <a class="video-trigger" href="<?= $assets . $heroVideoFile ?>" data-video>
                     <span class="video-icon"><?= icon('play') ?></span>
-                    <span><strong>Watch a play preview</strong><small>10 seconds · Illustrative video</small></span>
+                    <strong>Watch Playpals in action</strong>
                 </a>
+                <?php else: ?>
+                <a class="video-trigger" href="<?= escape($facebookVideos) ?>">
+                    <span class="video-icon"><?= icon('play') ?></span>
+                    <strong>Playpals on Facebook ↗</strong>
+                </a>
+                <?php endif; ?>
                 <span class="hero-dots" aria-hidden="true">•••</span>
             </div>
         </div>
     </section>
+    <?php if ($hasHeroVideo): ?>
     <dialog class="lightbox video-dialog" id="play-preview" aria-labelledby="video-title">
         <div class="video-dialog-header">
-            <h2 id="video-title">A little look at play</h2>
+            <h2 id="video-title">Playpals in action</h2>
             <form method="dialog"><button aria-label="Close video">×</button></form>
         </div>
-        <video controls playsinline muted preload="none" width="768" height="432" poster="<?= $assets ?>hero.webp" aria-label="Silent play preview showing creative play, story time, and hands-on learning"></video>
-        <p>Illustrative scenes of creative play, story time, and hands-on learning.</p>
+        <video controls playsinline muted preload="none" width="768" height="432" poster="<?= $assets ?>hero.webp" aria-label="Video from Playpals Talavera Learning Hub"></video>
     </dialog>
+    <?php endif; ?>
     <div class="features">
         <ul class="wrap">
             <li><span><?= icon('shapes') ?></span> Play-based learning</li>

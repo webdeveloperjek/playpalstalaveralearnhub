@@ -67,9 +67,7 @@ nav a:hover { color: var(--purple); }
 .hero-spark { position: absolute; z-index: 1; left: -1.2rem; top: 2%; font-size: clamp(2.5rem, 5.3vw, 4.9rem); line-height: 1; color: #f9bd36; transform: rotate(12deg); }
 .video-trigger { position: absolute; left: 5%; bottom: 5%; display: inline-flex; align-items: center; gap: .65rem; max-width: 90%; padding: .48rem 1rem .48rem .48rem; border: 1px solid #ffffffb0; border-radius: 999px; text-decoration: none; background: #fffaf5; color: var(--ink); box-shadow: 0 5px 20px #2c173b39; transition: transform .2s, background-color .2s; }
 .video-trigger:hover { background: #f6eafb; transform: translateY(-2px); }
-.video-trigger strong, .video-trigger small { display: block; line-height: 1.3; }
 .video-trigger strong { font: 900 1rem/1.25 var(--round); }
-.video-trigger small { color: var(--muted); font-size: .71rem; }
 .video-icon { display: grid; flex: 0 0 auto; place-items: center; width: 43px; height: 43px; border-radius: 50%; background: var(--purple); color: white; }
 .video-icon svg { width: 23px; height: 23px; }
 .hero-dots { position: absolute; right: 7%; bottom: -.6rem; color: #d95595; font-size: 2.7rem; letter-spacing: .06em; line-height: 1; transform: rotate(-19deg); pointer-events: none; }
@@ -118,7 +116,6 @@ nav a:hover { color: var(--purple); }
 .video-dialog-header h2 { font-size: clamp(1.25rem, 3vw, 1.8rem); }
 .video-dialog-header form { flex-shrink: 0; margin: 0; }
 .video-dialog video { display: block; width: 100%; height: auto; max-height: 65vh; border-radius: .65rem; background: var(--ink); }
-.video-dialog p { color: var(--muted); font-size: .9rem; font-weight: 400; }
 .offer-banner { display: grid; grid-template-columns: 1fr minmax(150px, 29%); align-items: center; gap: 1rem; border-radius: 2rem; background: #ffe7a1; padding: clamp(1.5rem, 5vw, 3.7rem); }
 .offer-banner p:not(.eyebrow) { max-width: 58ch; margin: .8rem 0 1.15rem; }
 .offer-art { color: #6c2e88; display: grid; place-items: center; grid-template-columns: auto 1fr auto; gap: .25rem; font-size: clamp(1.2rem, 3vw, 2.7rem); transform: rotate(-9deg); }

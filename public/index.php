@@ -219,19 +219,25 @@ function icon($name)
                 </div>
             </div>
             <?php if ($pages): ?>
-            <form class="enquiry-form" id="reserve" tabindex="-1" aria-labelledby="reservation-title" aria-describedby="reservation-note" action="mailto:<?= escape($reservationEmail) ?>" method="post" enctype="text/plain">
+            <form class="enquiry-form" id="reserve" tabindex="-1" aria-labelledby="reservation-title" aria-describedby="reservation-note" action="https://formsubmit.co/<?= escape($reservationEmail) ?>" method="post">
                 <h3 id="reservation-title">Request a slot</h3>
-                <label>Parent or guardian name <input name="Parent or guardian" autocomplete="name" maxlength="120" required></label>
+                <input type="hidden" name="_subject" value="New Playpals reservation request">
+                <input type="hidden" name="_template" value="table">
+                <input type="hidden" name="_url" value="https://webdeveloperjek.github.io/playpalstalaveralearnhub/">
+                <div hidden><label>Leave blank <input name="_honey" autocomplete="off" tabindex="-1"></label></div>
+                <div class="name-row">
+                    <label>Parent or guardian name <input name="guardian" autocomplete="name" maxlength="120" required></label>
+                    <label>Email address <input type="email" name="email" autocomplete="email" maxlength="150" required></label>
+                </div>
                 <label>Program
-                    <select name="Program" required>
+                    <select name="program" required>
                         <option value="">Choose a program</option>
                         <?php foreach ($programOptions as $option): ?><option><?= escape($option) ?></option><?php endforeach; ?>
                     </select>
                 </label>
-                <label><span>Preferred day or time <span class="optional">(optional)</span></span><input name="Preferred schedule" maxlength="120"></label>
-                <p class="form-note" id="reservation-note">This opens a draft in your email app. Send the draft to request a slot. Playpals will reply to confirm availability.</p>
-                <button class="button primary" type="submit">Open email draft <span aria-hidden="true">↗</span></button>
-                <p class="form-note" id="reservation-status" role="status" hidden></p>
+                <label><span>Preferred day or time <span class="optional">(optional)</span></span><input name="preferred_schedule" maxlength="120"></label>
+                <p class="form-note" id="reservation-note">FormSubmit emails your request to Playpals. The hub will reply to confirm availability.</p>
+                <button class="button primary" type="submit">Send reservation request <span aria-hidden="true">→</span></button>
             </form>
             <?php else: ?>
             <form class="enquiry-form" action="./#enquire" method="post">
